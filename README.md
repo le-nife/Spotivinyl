@@ -1,0 +1,2 @@
+# Spotivinyl
+Spotify vinyl miniplayer
