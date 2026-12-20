@@ -1660,7 +1660,7 @@
           </div>
           <div class="config-row">
             <span>Redirect URI</span>
-            <code>http://127.0.0.1:5173/callback</code>
+            <code>Auto: 127.0.0.1:5173/callback or /Spotivinyl/</code>
           </div>
           <div class="config-row">
             <span>Scopes</span>
@@ -1677,7 +1677,7 @@
           </div>
           <pre id="spotifyCode">const SPOTIFY = {
   clientId: "b9b4c994dd924eb3b1b50be63c8b9b27",
-  redirectUri: "http://127.0.0.1:5173/callback",
+  redirectUri: ["127.0.0.1", "localhost"].includes(location.hostname) ? "http://127.0.0.1:5173/callback" : "https://le-nife.github.io/Spotivinyl/",
   scopes: [
     "user-read-currently-playing",
     "user-read-playback-state",
@@ -1814,10 +1814,17 @@ export default defineConfig({
   <script>
     (() => {
       // Public Spotify PKCE configuration (no Client Secret required)
+      const IS_LOCAL_HOST =
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost";
+      const IS_GITHUB_PAGES = window.location.origin === "https://le-nife.github.io";
+
       const SPOTIFY_CONFIG = {
         clientId: "b9b4c994dd924eb3b1b50be63c8b9b27",
-        redirectUri: "http://127.0.0.1:5173/callback",
-        appOrigin: "http://127.0.0.1:5173",
+        redirectUri: IS_LOCAL_HOST
+          ? "http://127.0.0.1:5173/callback"
+          : "https://le-nife.github.io/Spotivinyl/",
+        isSupportedOrigin: IS_LOCAL_HOST || IS_GITHUB_PAGES,
         scopes: [
           "user-read-currently-playing",
           "user-read-playback-state",
@@ -2808,10 +2815,10 @@ export default defineConfig({
 
       async function startSpotifyLogin() {
         // Guard so clicking in hosted preview explains how to run locally
-        if (window.location.origin !== SPOTIFY_CONFIG.appOrigin) {
+        if (!SPOTIFY_CONFIG.isSupportedOrigin) {
           toggleDrawer(true);
           activateTab("run");
-          showToast("Run locally at http://127.0.0.1:5173 to authorize with Spotify.");
+          showToast("Open http://127.0.0.1:5173 or https://le-nife.github.io/Spotivinyl/ to connect Spotify.");
           return;
         }
         try {
@@ -3015,7 +3022,8 @@ export default defineConfig({
       }
 
       async function initSpotifyIfLocal() {
-        if (window.location.origin !== SPOTIFY_CONFIG.appOrigin) return;
+        if (!SPOTIFY_CONFIG.isSupportedOrigin) return;
+        const cleanUrl = IS_LOCAL_HOST ? "/" : "/Spotivinyl/";
 
         const params = new URLSearchParams(window.location.search);
         const code = params.get("code");
@@ -3023,7 +3031,7 @@ export default defineConfig({
         const state = params.get("state");
 
         if (error) {
-          window.history.replaceState({}, "", "/");
+          window.history.replaceState({}, "", cleanUrl);
           showToast("Spotify authorization was cancelled.");
           return;
         }
@@ -3031,13 +3039,13 @@ export default defineConfig({
         if (code) {
           try {
             const tokens = await exchangeCodeForToken(code, state);
-            window.history.replaceState({}, "", "/");
+            window.history.replaceState({}, "", cleanUrl);
             if (tokens) {
               enterSpotifyMode();
               showToast("Connected to Spotify!");
             }
           } catch {
-            window.history.replaceState({}, "", "/");
+            window.history.replaceState({}, "", cleanUrl);
             showToast("Could not complete Spotify login. Please try again.");
           }
           return;
