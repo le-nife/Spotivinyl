@@ -37,7 +37,6 @@
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
       --arm-angle: -24deg;
-      --widget-scale: 1;
     }
 
     * {
@@ -352,6 +351,7 @@
       66% { transform: translate(-20px, 22px) scale(0.95); }
     }
 
+    .widget,
     .controls-card,
     .pill,
     .theme-trigger,
@@ -360,11 +360,6 @@
     .queue-menu {
       transition-duration: 650ms;
       transition-property: background, border-color, color, box-shadow, opacity, transform;
-    }
-
-    .widget {
-      transition-duration: 650ms;
-      transition-property: background, border-color, color, box-shadow, opacity;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -532,7 +527,10 @@
     /* Floating draggable vinyl mini-player widget */
     .widget {
       position: fixed;
+      /* Fixed design size; JS scales the whole widget with the viewport
+         (transform: scale) so every inner element resizes together. */
       width: 308px;
+      transform-origin: 0 0;
       border-radius: 30px;
       padding: 18px 18px 16px;
       background: var(--widget-bg);
@@ -543,8 +541,6 @@
       z-index: 10;
       cursor: grab;
       touch-action: none;
-      transform-origin: top left;
-      transform: scale(var(--widget-scale));
       transition: box-shadow 240ms ease, background 500ms ease, border-color 500ms ease;
     }
 
@@ -1256,16 +1252,13 @@
       display: grid;
       place-items: center;
       min-height: 100vh;
-      overflow: hidden;
     }
 
     body.pip-mode .widget {
       position: relative;
       left: auto !important;
       top: auto !important;
-      margin: 0;
-      transform-origin: center center;
-      transform: scale(var(--widget-scale));
+      margin: 16px auto;
       cursor: default;
     }
 
@@ -1282,8 +1275,7 @@
     body.mini-mode .widget {
       left: 50% !important;
       top: 50% !important;
-      transform-origin: center center;
-      transform: translate(-50%, -50%) scale(var(--widget-scale));
+      transform: translate(-50%, -50%);
       cursor: default;
     }
 
@@ -2858,6 +2850,57 @@
         }
       });
 
+      // Fluid widget scaling: the widget keeps its 308px design size and
+      // scales as one piece with the window, so resizing feels smooth
+      // instead of the fixed-size widget just sitting there. Scale grows
+      // with the viewport (1.0 around a 1024x768 window), is capped so it
+      // never gets absurd on large monitors, and is always limited by a
+      // fit check so it can never overflow a small window. The mini popup
+      // and PiP window instead scale to fill their small windows.
+      // transform-origin is top-left in the main window, so left/top stay
+      // the widget's visual top-left and drag maths needs no adjustment.
+      let widgetScale = 1;
+
+      function computeWidgetScale(viewWidth, viewHeight) {
+        const designWidth = widget.offsetWidth || 308;
+        const designHeight = widget.offsetHeight || 440;
+        const fit = Math.min(
+          (viewWidth - 24) / designWidth,
+          (viewHeight - 24) / designHeight
+        );
+        if (IS_MINI_MODE || pipWindow) {
+          return Math.max(0.3, Math.min(fit, 1.3));
+        }
+        const desired = Math.min(viewWidth / 620, viewHeight / 760);
+        return Math.max(0.3, Math.min(Math.max(desired, 0.85), fit, 1.5));
+      }
+
+      function applyWidgetScale() {
+        const viewWidth = pipWindow ? pipWindow.innerWidth : window.innerWidth;
+        const viewHeight = pipWindow ? pipWindow.innerHeight : window.innerHeight;
+        widgetScale = computeWidgetScale(viewWidth, viewHeight);
+        if (IS_MINI_MODE && !pipWindow) {
+          // Mini popup centres the widget; keep the centring translate
+          widget.style.transformOrigin = "center";
+          widget.style.transform = `translate(-50%, -50%) scale(${widgetScale})`;
+        } else if (pipWindow) {
+          // PiP grid centres the layout box; scale around its centre
+          widget.style.transformOrigin = "center";
+          widget.style.transform = `scale(${widgetScale})`;
+        } else {
+          widget.style.transformOrigin = "0 0";
+          widget.style.transform = `scale(${widgetScale})`;
+        }
+        return widgetScale;
+      }
+
+      function scaledWidgetSize() {
+        return {
+          width: widget.offsetWidth * widgetScale,
+          height: widget.offsetHeight * widgetScale
+        };
+      }
+
       // Draggable mini-player with viewport clamping
       let dragging = false;
       let dragMoved = false;
@@ -2866,35 +2909,9 @@
       let origLeft = 0;
       let origTop = 0;
 
-      function updateWidgetScale(targetWin = window) {
-        const isCompact = targetWin !== window || IS_MINI_MODE;
-        const padX = isCompact ? 24 : 32;
-        const padY = isCompact ? 24 : (targetWin.innerHeight < 520 ? 96 : 128);
-        const availW = Math.max(140, targetWin.innerWidth - padX);
-        const availH = Math.max(180, targetWin.innerHeight - padY);
-        const natW = widget.offsetWidth || 308;
-        const natH = widget.offsetHeight || 420;
-        const raw = Math.min(availW / natW, availH / natH);
-        const scale = Math.max(0.5, Math.min(1.65, raw));
-        targetWin.document.documentElement.style.setProperty("--widget-scale", scale.toFixed(4));
-        return scale;
-      }
-
-      function getScaledWidgetSize() {
-        const rect = widget.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          return { width: rect.width, height: rect.height };
-        }
-        const scale = parseFloat(getComputedStyle(root).getPropertyValue("--widget-scale")) || 1;
-        return {
-          width: (widget.offsetWidth || 308) * scale,
-          height: (widget.offsetHeight || 420) * scale
-        };
-      }
-
       function clampPosition(left, top) {
         const pad = 12;
-        const size = getScaledWidgetSize();
+        const size = scaledWidgetSize();
         const maxLeft = Math.max(pad, window.innerWidth - size.width - pad);
         const maxTop = Math.max(pad, window.innerHeight - size.height - pad);
         return {
@@ -2911,7 +2928,7 @@
       }
 
       function centerWidget() {
-        const size = getScaledWidgetSize();
+        const size = scaledWidgetSize();
         const left = (window.innerWidth - size.width) / 2;
         const top = (window.innerHeight - size.height) / 2;
         setWidgetPosition(left, top);
@@ -2973,13 +2990,19 @@
       widget.addEventListener("pointercancel", endDrag);
       resetPosBtn.addEventListener("click", centerWidget);
 
+      let widgetResizeRaf = null;
       window.addEventListener("resize", () => {
-        if (pipWindow) return;
-        updateWidgetScale(window);
-        if (IS_MINI_MODE) return;
-        updateWidgetScale(window);
-        const rect = widget.getBoundingClientRect();
-        setWidgetPosition(rect.left, rect.top, false);
+        if (pipWindow) return; // PiP window has its own resize listener
+        if (widgetResizeRaf) return;
+        widgetResizeRaf = requestAnimationFrame(() => {
+          widgetResizeRaf = null;
+          // Keep the visual top-left anchored while the scale changes,
+          // then clamp back into view. Don't save: a temporary small
+          // window shouldn't overwrite the saved position.
+          const rect = widget.getBoundingClientRect();
+          applyWidgetScale();
+          if (!IS_MINI_MODE) setWidgetPosition(rect.left, rect.top, false);
+        });
       });
 
       // ===== Mini-player pop-out =====
@@ -2997,7 +3020,6 @@
         // Theme variables live as inline styles on the main <html> element
         pipWindow.document.documentElement.style.cssText = root.style.cssText;
         pipWindow.document.body.className = `pip-mode${document.body.classList.contains("is-playing") ? " is-playing" : ""}${document.body.classList.contains("is-spotify") ? " is-spotify" : ""}`;
-        updateWidgetScale(pipWindow);
       }
 
       function restoreFromPip() {
@@ -3012,6 +3034,7 @@
         document.body.classList.remove("pip-open");
         popOutBtn.setAttribute("aria-pressed", "false");
         popOutBtnLabel.textContent = "Pop out";
+        applyWidgetScale(); // back to main-window scale/origin
         const rect = widget.getBoundingClientRect();
         setWidgetPosition(rect.left, rect.top, false);
       }
@@ -3029,6 +3052,8 @@
         });
         pip.document.body.appendChild(widget);
         syncPipAppearance();
+        applyWidgetScale(); // fill the PiP window
+        pip.addEventListener("resize", applyWidgetScale);
         // Keep theme variables + playing state in sync while popped out
         pipStyleObserver = new MutationObserver(syncPipAppearance);
         pipStyleObserver.observe(root, { attributes: true, attributeFilter: ["style"] });
@@ -3048,7 +3073,6 @@
             prevTrack();
           }
         });
-        pip.addEventListener("resize", () => updateWidgetScale(pip));
         pip.addEventListener("pagehide", restoreFromPip);
         document.body.classList.add("pip-open");
         popOutBtn.setAttribute("aria-pressed", "true");
@@ -3937,7 +3961,7 @@
       applyTheme(savedTheme || "auto", false);
       renderDemoTrack();
       renderPlayState();
-      updateWidgetScale(window);
+      applyWidgetScale(); // size for this window before positioning
       try {
         const saved = IS_MINI_MODE ? null : JSON.parse(safeGetStorage(localStorage, "vinyl_widget_pos") || "null");
         if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
