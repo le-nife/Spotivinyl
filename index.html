@@ -1660,7 +1660,7 @@
           </div>
           <div class="config-row">
             <span>Redirect URI</span>
-            <code>http://127.0.0.1:5173/callback</code>
+            <code>https://le-nife.github.io/Spotivinyl/</code>
           </div>
           <div class="config-row">
             <span>Scopes</span>
@@ -1677,7 +1677,7 @@
           </div>
           <pre id="spotifyCode">const SPOTIFY = {
   clientId: "b9b4c994dd924eb3b1b50be63c8b9b27",
-  redirectUri: "http://127.0.0.1:5173/callback",
+  redirectUri: "https://le-nife.github.io/Spotivinyl/",
   scopes: [
     "user-read-currently-playing",
     "user-read-playback-state",
@@ -1795,17 +1795,15 @@ export default defineConfig({
 
       <div class="tab-panel" id="panel-run" role="tabpanel">
         <ol class="step-list">
-          <li>Unzip the downloaded starter project folder (<code>vinyl-mini-player-spotify.zip</code>).</li>
-          <li>Install dependencies and start Vite:
-            <br /><code>npm install &amp;&amp; npm run dev</code></li>
-          <li>Open <code>http://127.0.0.1:5173</code> in your browser.</li>
+          <li>Upload this standalone <code>index.html</code> to the root of your <code>Spotivinyl</code> GitHub repository (overwriting the previous <code>index.html</code>).</li>
+          <li>Wait ~1 minute for GitHub Pages to publish at <code>https://le-nife.github.io/Spotivinyl/</code>.</li>
+          <li>Ensure <code>https://le-nife.github.io/Spotivinyl/</code> (including the trailing slash) is registered as a Redirect URI in your Spotify Developer Dashboard.</li>
           <li>Start playing any track in Spotify on your phone, desktop app, or web player.</li>
-          <li>Click <strong>Connect Spotify</strong> in the top bar, approve the PKCE prompt, and you'll redirect back to <code>/callback</code> with live vinyl playback synced every 3 seconds.</li>
-          <li>Optional desktop widget: run <code>npx @tauri-apps/cli@latest init</code> and apply the config from the <strong>Tauri Widget</strong> tab, then run <code>npx tauri dev</code>.</li>
+          <li>Click <strong>Connect Spotify</strong> in the top bar, approve the PKCE prompt, and you'll return directly to <code>/Spotivinyl/</code> with live vinyl playback, album-art tinting, and queue synced every 3 seconds.</li>
         </ol>
 
         <div class="note">
-          This preview runs in <strong>Demo Mode</strong> so you can test the vinyl animation, tonearm tracking, and dragging immediately. Live Spotify login triggers automatically when opened at <code>http://127.0.0.1:5173</code>.
+          No build step or Client Secret is required for GitHub Pages. When opened outside <code>https://le-nife.github.io/Spotivinyl/</code>, the app runs smoothly in <strong>Demo Mode</strong>.
         </div>
       </div>
     </div>
@@ -1816,8 +1814,9 @@ export default defineConfig({
       // Public Spotify PKCE configuration (no Client Secret required)
       const SPOTIFY_CONFIG = {
         clientId: "b9b4c994dd924eb3b1b50be63c8b9b27",
-        redirectUri: "http://127.0.0.1:5173/callback",
-        appOrigin: "http://127.0.0.1:5173",
+        redirectUri: "https://le-nife.github.io/Spotivinyl/",
+        appOrigin: "https://le-nife.github.io",
+        appBasePath: "/Spotivinyl",
         scopes: [
           "user-read-currently-playing",
           "user-read-playback-state",
@@ -2811,7 +2810,7 @@ export default defineConfig({
         if (window.location.origin !== SPOTIFY_CONFIG.appOrigin) {
           toggleDrawer(true);
           activateTab("run");
-          showToast("Run locally at http://127.0.0.1:5173 to authorize with Spotify.");
+          showToast("Open https://le-nife.github.io/Spotivinyl/ to authorize with Spotify.");
           return;
         }
         try {
@@ -3023,7 +3022,7 @@ export default defineConfig({
         const state = params.get("state");
 
         if (error) {
-          window.history.replaceState({}, "", "/");
+          window.history.replaceState({}, "", window.location.pathname);
           showToast("Spotify authorization was cancelled.");
           return;
         }
@@ -3031,13 +3030,13 @@ export default defineConfig({
         if (code) {
           try {
             const tokens = await exchangeCodeForToken(code, state);
-            window.history.replaceState({}, "", "/");
+            window.history.replaceState({}, "", window.location.pathname);
             if (tokens) {
               enterSpotifyMode();
               showToast("Connected to Spotify!");
             }
           } catch {
-            window.history.replaceState({}, "", "/");
+            window.history.replaceState({}, "", window.location.pathname);
             showToast("Could not complete Spotify login. Please try again.");
           }
           return;
