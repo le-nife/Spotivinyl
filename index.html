@@ -166,6 +166,26 @@
       transform-origin: bottom right;
     }
 
+    /* Winter scene: snow pile + snowman */
+    .scene-snow-pile {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      width: 100%;
+      height: min(150px, 22vh);
+      display: block;
+    }
+
+    .scene-snowman {
+      position: absolute;
+      left: 26px;
+      bottom: 56px;
+      width: min(110px, 24vw);
+      height: auto;
+      filter: drop-shadow(0 6px 10px rgba(43, 88, 122, 0.18));
+    }
+
     @keyframes branchSway {
       0%, 100% { transform: rotate(0deg); }
       50% { transform: rotate(1.6deg); }
@@ -1570,6 +1590,39 @@
             "--vinyl-glow": "rgba(240, 190, 103, 0.24)",
             "--popover-bg": "rgba(252, 240, 226, 0.94)",
             "--shadow-widget": "0 28px 60px -18px rgba(84, 36, 18, 0.34), 0 8px 20px -8px rgba(84, 36, 18, 0.16)"
+          }
+        },
+        {
+          id: "winter",
+          name: "Winter",
+          swatches: ["#7ec3ea", "#eaf6fd", "#ffffff"],
+          vars: {
+            "--bg-a": "#a8d8f2",
+            "--bg-b": "#6fb3dd",
+            "--blob-1": "rgba(255, 255, 255, 0.5)",
+            "--blob-2": "rgba(126, 195, 234, 0.45)",
+            "--blob-3": "rgba(214, 240, 253, 0.6)",
+            "--accent": "#2f7fb8",
+            "--accent-soft": "rgba(47, 127, 184, 0.26)",
+            "--widget-bg": "rgba(234, 246, 253, 0.55)",
+            "--widget-border": "rgba(255, 255, 255, 0.85)",
+            "--glass-bg": "rgba(238, 248, 254, 0.68)",
+            "--glass-bg-strong": "rgba(250, 253, 255, 0.92)",
+            "--glass-border": "rgba(255, 255, 255, 0.88)",
+            "--glass-stroke": "rgba(31, 74, 105, 0.1)",
+            "--text-primary": "#173c56",
+            "--text-secondary": "#38617f",
+            "--text-muted": "#6d93ad",
+            "--btn-play-bg": "#1f5d8a",
+            "--btn-play-hover": "#174a6e",
+            "--btn-play-fg": "#f2f9fe",
+            "--rail-bg": "rgba(31, 74, 105, 0.16)",
+            "--grip-bg": "rgba(47, 127, 184, 0.3)",
+            "--platter-bg": "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.9), rgba(126,195,234,0.28))",
+            "--hover-tint": "rgba(47, 127, 184, 0.12)",
+            "--vinyl-glow": "rgba(190, 228, 250, 0.32)",
+            "--popover-bg": "rgba(240, 249, 254, 0.95)",
+            "--shadow-widget": "0 28px 60px -18px rgba(31, 80, 115, 0.36), 0 8px 20px -8px rgba(31, 80, 115, 0.18)"
           }
         },
         {
@@ -3519,6 +3572,45 @@
           <ellipse cx="56" cy="60" rx="15" ry="7" transform="rotate(20 56 60)" fill="#9e3b2e"/>
         </svg>`;
 
+      const WINTER_SNOW = `
+        <svg class="scene-snow-pile" viewBox="0 0 1440 160" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 160 L0 96 C140 62, 260 108, 420 88 C580 68, 700 44, 880 70 C1040 92, 1160 58, 1300 78 C1370 88, 1410 84, 1440 76 L1440 160 Z" fill="#ffffff" opacity="0.92"/>
+          <path d="M0 160 L0 124 C180 98, 340 132, 540 116 C740 100, 900 126, 1100 110 C1240 100, 1360 118, 1440 108 L1440 160 Z" fill="#ffffff"/>
+          <ellipse cx="240" cy="112" rx="120" ry="16" fill="#eaf6fd"/>
+          <ellipse cx="820" cy="96" rx="150" ry="18" fill="#eaf6fd"/>
+          <ellipse cx="1240" cy="104" rx="130" ry="15" fill="#eaf6fd"/>
+        </svg>
+        <svg class="scene-snowman" viewBox="0 0 120 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- stick arms -->
+          <path d="M34 96 L10 78 M18 84 L12 72 M18 84 L8 86" stroke="#7a5230" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M86 96 L110 76 M102 84 L108 70 M102 84 L113 84" stroke="#7a5230" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- body -->
+          <ellipse cx="60" cy="122" rx="34" ry="26" fill="#ffffff"/>
+          <circle cx="60" cy="88" r="24" fill="#ffffff"/>
+          <circle cx="60" cy="52" r="18" fill="#ffffff"/>
+          <!-- soft shading -->
+          <ellipse cx="48" cy="126" rx="18" ry="12" fill="#e3f2fb"/>
+          <ellipse cx="50" cy="92" rx="12" ry="10" fill="#eaf6fd"/>
+          <!-- scarf -->
+          <path d="M43 66 Q60 74 77 66 L76 76 Q60 83 44 76 Z" fill="#2f7fb8"/>
+          <path d="M70 74 L78 74 L76 98 L66 96 Z" fill="#2f7fb8"/>
+          <path d="M67 92 L77 94 M66.5 96 L76.5 98" stroke="#7ec3ea" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- face -->
+          <circle cx="53" cy="49" r="2.4" fill="#173c56"/>
+          <circle cx="67" cy="49" r="2.4" fill="#173c56"/>
+          <path d="M60 53 L76 57 L60 60 Z" fill="#e8833a"/>
+          <circle cx="47" cy="57" r="3.4" fill="#f6c6d8" opacity="0.8"/>
+          <path d="M52 62 Q60 67 68 62" stroke="#173c56" stroke-width="2" stroke-linecap="round"/>
+          <!-- buttons -->
+          <circle cx="60" cy="88" r="2.8" fill="#173c56"/>
+          <circle cx="60" cy="100" r="2.8" fill="#173c56"/>
+          <circle cx="60" cy="122" r="3" fill="#173c56"/>
+          <!-- earmuffs -->
+          <path d="M43 48 Q60 30 77 48" stroke="#2f7fb8" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="42" cy="50" r="6" fill="#7ec3ea"/>
+          <circle cx="78" cy="50" r="6" fill="#7ec3ea"/>
+        </svg>`;
+
       const MATCHA_TL = `
         <svg class="scene-corner-tl" viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.65">
           <path d="M-10 18 C48 48, 96 74, 174 88" stroke="#4c6b48" stroke-width="2.6" stroke-linecap="round"/>
@@ -3565,6 +3657,9 @@
             <div class="sunbeam" style="left:28%; background:linear-gradient(180deg, rgba(255,212,138,0.34), rgba(255,212,138,0));"></div>
             ${FALL_TL}${FALL_TR}
           </div>`;
+        }
+        if (themeId === "winter") {
+          return `<div class="scene-svg-wrap active">${WINTER_SNOW}</div>`;
         }
         if (themeId === "futuristic") {
           return `<div class="scene-svg-wrap active">
@@ -3688,6 +3783,23 @@
               alpha: 0.62 + Math.random() * 0.3
             });
           }
+        } else if (themeId === "winter") {
+          const colors = ["#ffffff", "#eaf6fd", "#d6f0fd", "#ffffff"];
+          for (let i = 0; i < 42; i++) {
+            list.push({
+              type: "snowflake",
+              x: Math.random() * w,
+              y: Math.random() * h,
+              size: 3 + Math.random() * 5,
+              vx: 0.3 + Math.random() * 0.55,
+              vy: 0.55 + Math.random() * 0.65,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.032,
+              sway: Math.random() * Math.PI * 2,
+              color: colors[i % colors.length],
+              alpha: 0.65 + Math.random() * 0.35
+            });
+          }
         } else if (themeId === "futuristic") {
           for (let i = 0; i < 42; i++) {
             list.push({
@@ -3776,6 +3888,34 @@
         ctx.fill();
       }
 
+      function drawSnowflake(ctx, size, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, size * 0.22);
+        ctx.lineCap = "round";
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i;
+          const x = Math.cos(a) * size;
+          const y = Math.sin(a) * size;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          const bx = Math.cos(a) * size * 0.62;
+          const by = Math.sin(a) * size * 0.62;
+          for (const dir of [-1, 1]) {
+            const ba = a + dir * Math.PI / 4;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(ba) * size * 0.38, by + Math.sin(ba) * size * 0.38);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(0.8, size * 0.16), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       function drawStar(ctx, size, color, alpha) {
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -3798,7 +3938,7 @@
         }
         sceneTime += 0.016;
         for (const p of sceneParticles) {
-          if (p.type === "petal" || p.type === "leaf" || p.type === "maple") {
+          if (p.type === "petal" || p.type === "leaf" || p.type === "maple" || p.type === "snowflake") {
             if (!prefersReducedMotion) {
               p.x += p.vx + Math.sin(sceneTime * 1.4 + p.sway) * 0.55;
               p.y += p.vy;
@@ -3820,6 +3960,8 @@
               sceneCtx.beginPath();
               sceneCtx.ellipse(0, 0, p.size, p.size * 0.44, 0, 0, Math.PI * 2);
               sceneCtx.fill();
+            } else if (p.type === "snowflake") {
+              drawSnowflake(sceneCtx, p.size, p.color);
             } else {
               drawMapleLeaf(sceneCtx, p.size, p.color);
             }
